@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // test_routing.cpp
 // Standalone test for HospitalGraph (Member 2: Ayla). Needs only HospitalGraph.hpp/.cpp.
 // Build:  g++ -std=c++17 -Wall -Wextra -Iinclude src/HospitalGraph.cpp tests/test_routing.cpp -o test_routing
@@ -13,6 +14,15 @@
 #include <cmath>
 #include <limits>
 #include <string>
+=======
+
+// test_graph.cpp
+// Standalone test for HospitalGraph (week 1, before the merge).
+// Build:  g++ -std=c++17 -Wall test_graph.cpp HospitalGraph.cpp -o test_graph
+
+#include <iostream>
+#include <cmath>
+>>>>>>> feat-triage
 #include "HospitalGraph.hpp"
 
 using namespace std;
@@ -24,6 +34,7 @@ static void check(bool condition, const string& what) {
     if (!condition) failures++;
 }
 
+<<<<<<< HEAD
 static bool same(double a, double b) { return fabs(a - b) < 1e-9; }
 
 // "Entrance(F0) -> Triage(F0) -> ..."
@@ -219,14 +230,20 @@ static void testThreeFloorHospital() {
 // ============================================================================
 // Part 2: original single-floor checks, no floor argument
 // ============================================================================
+=======
+>>>>>>> feat-triage
 static void printResult(const HospitalGraph& g, const string& label, const PathResult& r) {
     cout << label << ": " << g.pathToString(r);
     if (r.found) cout << "  | cost " << r.totalCost << " m, explored " << r.nodesExplored;
     cout << "\n";
 }
 
+<<<<<<< HEAD
 static void testSingleFloorRegression() {
     cout << "\n===== Part 2: single-floor regression (floor defaults to 0) =====\n\n";
+=======
+int main() {
+>>>>>>> feat-triage
     HospitalGraph g;
 
     // a small made-up floor plan (x, y in metres)
@@ -259,6 +276,7 @@ static void testSingleFloorRegression() {
     printResult(g, "Dijkstra", d);
     printResult(g, "A*      ", a);
     check(d.found && a.found, "both find a path Entrance -> WardB");
+<<<<<<< HEAD
     check(same(d.totalCost, a.totalCost), "Dijkstra and A* give the same cost");
     check(a.nodesExplored <= d.nodesExplored, "A* explores no more nodes than Dijkstra");
     check(fabs(d.totalCost - 88.5407) < 1e-3, "cost matches the earlier single-floor result (88.54)");
@@ -266,6 +284,14 @@ static void testSingleFloorRegression() {
     cout << "\n--- start equals goal ---\n";
     PathResult sameNode = g.dijkstra(triage, triage);
     check(sameNode.found && sameNode.totalCost == 0 && sameNode.path.size() == 1, "path to itself has cost 0");
+=======
+    check(fabs(d.totalCost - a.totalCost) < 1e-9, "Dijkstra and A* give the same cost");
+    check(a.nodesExplored <= d.nodesExplored, "A* explores no more nodes than Dijkstra");
+
+    cout << "\n--- start equals goal ---\n";
+    PathResult same = g.dijkstra(triage, triage);
+    check(same.found && same.totalCost == 0 && same.path.size() == 1, "path to itself has cost 0");
+>>>>>>> feat-triage
 
     cout << "\n--- closing a corridor ---\n";
     double before = d.totalCost;
@@ -281,7 +307,11 @@ static void testSingleFloorRegression() {
     printResult(g, "Dijkstra (ICU-WardB reopened)", rerouted);
     printResult(g, "A*       (ICU-WardB reopened)", rerouted2);
     check(rerouted.found && rerouted.totalCost >= before - 1e-9, "rerouted path is not cheaper than the original");
+<<<<<<< HEAD
     check(same(rerouted.totalCost, rerouted2.totalCost), "Dijkstra and A* still agree after rerouting");
+=======
+    check(fabs(rerouted.totalCost - rerouted2.totalCost) < 1e-9, "Dijkstra and A* still agree after rerouting");
+>>>>>>> feat-triage
     g.setCorridorBlocked(storage, wardA, false);
 
     cout << "\n--- edge cases ---\n";
@@ -291,6 +321,7 @@ static void testSingleFloorRegression() {
     check(!g.aStar(2, 99).found, "invalid goal id handled");
     check(g.getIdByName("ICU") == icu, "name lookup finds ICU");
     check(g.getIdByName("Cafeteria") == -1, "unknown name returns -1");
+<<<<<<< HEAD
     check(g.getNode(icu).floor == 0, "a node added without a floor is on floor 0");
 
     cout << "\n--- explicit weights ---\n";
@@ -310,10 +341,22 @@ static void testSingleFloorRegression() {
     double last = -1;
     while (!heap.empty()) {
         double k = heap.pop().key;
+=======
+
+    cout << "\n--- heap order ---\n";
+    MinHeap h;
+    double keys[] = {5, 1, 9, 3, 7, 2, 8};
+    for (double k : keys) h.push(k, 0);
+    bool sorted = true;
+    double last = -1;
+    while (!h.empty()) {
+        double k = h.pop().key;
+>>>>>>> feat-triage
         if (k < last) sorted = false;
         last = k;
     }
     check(sorted, "heap pops keys in ascending order");
+<<<<<<< HEAD
 }
 
 int main() {
@@ -322,5 +365,9 @@ int main() {
 
     cout << "\n" << (failures == 0 ? "All tests passed." : "Some tests FAILED.") << "\n";
     cout << "Failures: " << failures << "\n";
+=======
+
+    cout << "\n" << (failures == 0 ? "All tests passed." : "Some tests FAILED.") << "\n";
+>>>>>>> feat-triage
     return failures;
 }

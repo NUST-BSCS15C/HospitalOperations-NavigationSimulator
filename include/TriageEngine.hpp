@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // TriageEngine.hpp -- Member 1: Priority Intake & Triage Engine.
 //
 // Two-lane intake for the hospital simulator:
@@ -442,3 +443,9 @@ private:
     long long promoted_wait_sum_ = 0;
     std::size_t promoted_count_ = 0;
 };
+=======
+// Public include path for Member 1's module (CODEOWNERS / CI use -Iinclude).
+// The implementation header lives in src/TriageEngine.hpp.
+#pragma once
+#include "../src/TriageEngine.hpp"
+>>>>>>> feat-triage

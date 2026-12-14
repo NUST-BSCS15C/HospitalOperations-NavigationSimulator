@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // HospitalGraph.hpp
 // Hospital graph + routing engine for HONS (Member 2: Ayla)
 //
@@ -11,6 +12,16 @@
 // ride costs ELEVATOR_PENALTY for every floor it climbs (plus any sideways distance), and a
 // congested corridor costs its base cost times its congestion factor.
 // travelTimeSeconds() turns a path cost into seconds at a walking speed.
+=======
+
+// HospitalGraph.hpp
+// Hospital graph + routing engine for HONS (Member 2: Ayla)
+//
+// The hospital is a weighted graph:
+//   node = a place (entrance, triage, ward, pharmacy ...)
+//   edge = a corridor between two places, weight = walking distance in metres
+// Delivery bots ask this module for the cheapest path between two places.
+>>>>>>> feat-triage
 
 #ifndef HOSPITAL_GRAPH_HPP
 #define HOSPITAL_GRAPH_HPP
@@ -19,6 +30,7 @@
 #include <vector>
 #include <unordered_map>
 
+<<<<<<< HEAD
 // one corridor (or elevator ride) leaving a node
 struct Edge {
     int to;                    // node id at the other end
@@ -30,21 +42,36 @@ struct Edge {
         : to(toNode), weight(baseWeight), blocked(isBlocked), congestion(1.0) {}
 
     double cost() const { return weight * congestion; }   // what the routing algorithms use
+=======
+// one corridor leaving a node
+struct Edge {
+    int to;          // node id at the other end
+    double weight;   // distance / travel cost
+    bool blocked;    // true when the corridor is closed (stress testing)
+>>>>>>> feat-triage
 };
 
 // one place in the hospital
 struct GraphNode {
     int id;
     std::string name;
+<<<<<<< HEAD
     double x, y;     // floor-plan position in metres, used by A* for the heuristic
     int floor;       // 0 = ground floor
+=======
+    double x, y;     // floor-plan position, used by A* for the heuristic
+>>>>>>> feat-triage
 };
 
 // what a routing query gives back
 struct PathResult {
     bool found = false;
     std::vector<int> path;     // node ids from start to goal (inclusive)
+<<<<<<< HEAD
     double totalCost = 0.0;    // congestion-adjusted cost of the whole path
+=======
+    double totalCost = 0.0;
+>>>>>>> feat-triage
     int nodesExplored = 0;     // how many nodes were settled, to compare algorithms
 };
 
@@ -70,6 +97,7 @@ private:
 
 class HospitalGraph {
 public:
+<<<<<<< HEAD
     // cost of changing floor by elevator, per floor climbed (a heavy constant on purpose, so
     // routes avoid unnecessary floor changes)
     static constexpr double ELEVATOR_PENALTY = 30.0;
@@ -99,6 +127,17 @@ public:
     bool updateCongestion(int u, int v, float factor);
     double getCongestion(int u, int v) const;                // -1.0 if there is no such corridor
     bool setCorridorBlocked(int u, int v, bool blocked);     // both directions
+=======
+    // ---- building the graph ----
+    int addNode(const std::string& name, double x, double y);   // returns the new id
+    // corridor with an explicit weight (use for stairs, lifts, slow areas)
+    void addEdge(int u, int v, double weight, bool bidirectional = true);
+    // corridor whose weight is the straight-line distance between the two nodes
+    void addCorridor(int u, int v);
+
+    // ---- corridor closures (bottleneck / stress tests) ----
+    bool setCorridorBlocked(int u, int v, bool blocked);   // both directions
+>>>>>>> feat-triage
 
     // ---- lookups ----
     int nodeCount() const;
@@ -113,18 +152,25 @@ public:
 
     // ---- helpers ----
     std::string pathToString(const PathResult& r) const;   // "Entrance -> Triage -> ..."
+<<<<<<< HEAD
     // traversal time in seconds for a path found by dijkstra() or aStar()
     static double travelTimeSeconds(const PathResult& r, double speed = DEFAULT_SPEED);
+=======
+>>>>>>> feat-triage
 
 private:
     std::vector<GraphNode> nodes;
     std::vector<std::vector<Edge>> adj;                    // adjacency list
     std::unordered_map<std::string, int> nameToId;         // hash map for name lookup
 
+<<<<<<< HEAD
     // A* heuristic: straight-line distance on the floor plan plus the elevator penalty for
     // every floor still to climb. It never overestimates, because every edge costs at least
     // its own straight-line length plus ELEVATOR_PENALTY for each floor it changes
     double heuristic(int a, int b) const;
+=======
+    double heuristic(int a, int b) const;                  // straight-line distance
+>>>>>>> feat-triage
     PathResult buildResult(int start, int goal, const std::vector<int>& parent,
                            const std::vector<double>& dist, int explored) const;
 };
