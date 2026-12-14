@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 """
 Hospital Operations & Navigation Simulator (HONS) - Clinical Command Center GUI.
 
@@ -19,21 +18,18 @@ import random
 import subprocess
 import tkinter as tk
 from tkinter import messagebox, ttk
-=======
 import json
 import os
 import math
 import random
 import tkinter as tk
 from tkinter import ttk, messagebox
->>>>>>> f37df59 (Keep gui/app.py changes on feat-triage)
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 
 MAP_PATH = os.path.join(PROJECT_ROOT, "data", "hospital_map.txt")
 PATIENTS_PATH = os.path.join(PROJECT_ROOT, "data", "patients.csv")
-<<<<<<< HEAD
 RESOURCES_PATH = os.path.join(PROJECT_ROOT, "data", "resources.txt")
 TRACE_PATH = os.path.join(PROJECT_ROOT, "logs", "sim_trace.json")
 
@@ -148,7 +144,6 @@ class ModernHospitalApp(tk.Tk):
     # =========================================================================
     # THEME
     # =========================================================================
-=======
 
 class ModernHONSApp(tk.Tk):
     def __init__(self):
@@ -193,12 +188,10 @@ class ModernHONSApp(tk.Tk):
         self.build_ui()
         self.after(33, self.simulation_tick)
 
->>>>>>> f37df59 (Keep gui/app.py changes on feat-triage)
     def apply_theme(self):
         self.style = ttk.Style()
         self.style.theme_use("clam")
 
-<<<<<<< HEAD
         self.style.configure(".", background=BG_ROOT, foreground=TEXT_PRIMARY, font=("Segoe UI", 9))
         self.style.configure("TFrame", background=BG_ROOT)
         self.style.configure("Card.TFrame", background=BG_CARD)
@@ -295,7 +288,6 @@ class ModernHONSApp(tk.Tk):
                             edges.append((u, v))
                         except ValueError:
                             pass
-=======
         self.style.configure(".", background="#070D18", foreground="#E2E8F0", font=("Segoe UI", 10))
         self.style.configure("TNotebook", background="#070D18", borderwidth=0)
         self.style.configure("TNotebook.Tab", background="#0F172A", foreground="#64748B", padding=[16, 9], font=("Segoe UI", 9, "bold"))
@@ -332,29 +324,24 @@ class ModernHONSApp(tk.Tk):
                         u, v = int(parts[0]), int(parts[1])
                         edges.append((u, v))
                     except ValueError: pass
->>>>>>> f37df59 (Keep gui/app.py changes on feat-triage)
 
         if not nodes:
             fallback = [
                 (0, "Ambulance_Bay", 0.0, 10.0, 1), (1, "Triage_Station", 15.0, 10.0, 1),
                 (2, "Resuscitation_Bay", 15.0, 20.0, 1), (6, "Radiology_CT_MRI", 35.0, 10.0, 1),
                 (9, "Central_Elevator_L1", 50.0, 10.0, 1), (11, "Central_Elevator_L2", 50.0, 10.0, 2),
-<<<<<<< HEAD
                 (12, "Surgical_ICU", 35.0, 20.0, 2), (18, "Ward_North_A", 65.0, 20.0, 2),
             ]
             for nid, name, x, y, fl in fallback:
                 nodes[nid] = {"id": nid, "name": name, "x": x, "y": y, "floor": fl}
-=======
                 (12, "Surgical_ICU", 35.0, 20.0, 2), (18, "Ward_North_A", 65.0, 20.0, 2)
             ]
             for nid, name, x, y, fl in fallback:
                 nodes[nid] = {"name": name, "x": x, "y": y, "floor": fl}
->>>>>>> f37df59 (Keep gui/app.py changes on feat-triage)
                 adj[nid] = []
             edges = [(0, 1), (1, 2), (1, 6), (6, 9), (9, 11), (11, 12), (11, 18)]
 
         for u, v in edges:
-<<<<<<< HEAD
             if u not in nodes or v not in nodes:
                 continue
             nu, nv = nodes[u], nodes[v]
@@ -1103,7 +1090,6 @@ class ModernHONSApp(tk.Tk):
             self.txt_logs.insert("end", f"{msg}\n")
             self.txt_logs.see("end")
             self.txt_logs.config(state="disabled")
-=======
             if u not in adj: adj[u] = []
             if v not in adj: adj[v] = []
             adj[u].append(v)
@@ -1363,12 +1349,10 @@ class ModernHONSApp(tk.Tk):
             bot["path_idx"] = 0
             bot["progress"] = 0.0
             bot["status"] = "MOVING"
->>>>>>> f37df59 (Keep gui/app.py changes on feat-triage)
 
     def toggle_pause(self):
         self.is_running = not self.is_running
         self.btn_pause.config(text="▶ Resume" if not self.is_running else "⏸ Pause")
-<<<<<<< HEAD
         self.lbl_status_pill.config(
             text=" ● LIVE " if self.is_running else " ⏸ PAUSED ",
             bg="#059669" if self.is_running else "#D97706",
@@ -1865,7 +1849,6 @@ class ModernHONSApp(tk.Tk):
             for bot in self.bots:
                 if bot["status"] == "MOVING" and len(bot["path"]) > 1:
                     bot["progress"] += 0.045 * self.sim_speed
-=======
 
     def set_speed(self, factor):
         self.sim_speed = factor
@@ -2008,12 +1991,10 @@ class ModernHONSApp(tk.Tk):
             for bot in self.bots:
                 if bot["status"] == "MOVING":
                     bot["progress"] += 0.04 * self.sim_speed
->>>>>>> f37df59 (Keep gui/app.py changes on feat-triage)
                     if bot["progress"] >= 1.0:
                         bot["progress"] = 0.0
                         bot["path_idx"] += 1
                         if bot["path_idx"] >= len(bot["path"]) - 1:
-<<<<<<< HEAD
                             arrived_at = bot["target_node"]
                             bot["curr_node"] = arrived_at
                             bot["status"] = "IDLE"
@@ -2316,7 +2297,6 @@ class ModernHONSApp(tk.Tk):
 if __name__ == "__main__":
     app = ModernHospitalApp()
     app.mainloop()
-=======
                             bot["curr_node"] = bot["target_node"]
                             bot["status"] = "IDLE"
                             bot["path"] = []
@@ -2424,4 +2404,3 @@ if __name__ == "__main__":
 if __name__ == "__main__":
     app = ModernHONSApp()
     app.mainloop()
->>>>>>> f37df59 (Keep gui/app.py changes on feat-triage)
