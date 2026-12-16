@@ -52,15 +52,9 @@ void MinHeap::siftDown(int i) {
 
 // ======================= building =======================
 
-<<<<<<< HEAD
 int HospitalGraph::addNode(const std::string& name, double x, double y, int floor) {
     int id = (int)nodes.size();
     nodes.push_back({id, name, x, y, floor});
-=======
-int HospitalGraph::addNode(const std::string& name, double x, double y) {
-    int id = (int)nodes.size();
-    nodes.push_back({id, name, x, y});
->>>>>>> feat-triage
     adj.push_back(std::vector<Edge>());
     nameToId[name] = id;
     return id;
@@ -68,15 +62,10 @@ int HospitalGraph::addNode(const std::string& name, double x, double y) {
 
 void HospitalGraph::addEdge(int u, int v, double weight, bool bidirectional) {
     if (!validId(u) || !validId(v)) return;
-<<<<<<< HEAD
     // never cheaper than the straight line, so the A* heuristic stays a lower bound
     weight = std::max(weight, heuristic(u, v));
     adj[u].push_back(Edge(v, weight));
     if (bidirectional) adj[v].push_back(Edge(u, weight));
-=======
-    adj[u].push_back({v, weight, false});
-    if (bidirectional) adj[v].push_back({u, weight, false});
->>>>>>> feat-triage
 }
 
 void HospitalGraph::addCorridor(int u, int v) {
@@ -84,7 +73,6 @@ void HospitalGraph::addCorridor(int u, int v) {
     addEdge(u, v, heuristic(u, v), true);
 }
 
-<<<<<<< HEAD
 bool HospitalGraph::addElevator(int u, int v) {
     if (!validId(u) || !validId(v)) return false;
     if (nodes[u].floor == nodes[v].floor) return false;   // an elevator has to change floor
@@ -117,8 +105,6 @@ double HospitalGraph::getCongestion(int u, int v) const {
     return -1.0;
 }
 
-=======
->>>>>>> feat-triage
 bool HospitalGraph::setCorridorBlocked(int u, int v, bool blocked) {
     if (!validId(u) || !validId(v)) return false;
     bool changed = false;
@@ -151,7 +137,6 @@ const std::vector<Edge>& HospitalGraph::neighbors(int id) const { return adj[id]
 
 // ======================= routing =======================
 
-<<<<<<< HEAD
 // Straight-line distance on the floor plan, plus ELEVATOR_PENALTY for every floor between the
 // two nodes. This is also the minimum cost of a corridor joining them. Any path has to cover
 // at least the straight-line distance and has to change floor at least |floor difference|
@@ -162,15 +147,6 @@ double HospitalGraph::heuristic(int a, int b) const {
     double dy = nodes[a].y - nodes[b].y;
     int floors = std::abs(nodes[a].floor - nodes[b].floor);
     return std::sqrt(dx * dx + dy * dy) + ELEVATOR_PENALTY * floors;
-=======
-// straight-line distance between two nodes. Never bigger than the real corridor
-// length as long as every edge weight >= the straight-line distance, which is
-// what keeps A* optimal.
-double HospitalGraph::heuristic(int a, int b) const {
-    double dx = nodes[a].x - nodes[b].x;
-    double dy = nodes[a].y - nodes[b].y;
-    return std::sqrt(dx * dx + dy * dy);
->>>>>>> feat-triage
 }
 
 PathResult HospitalGraph::buildResult(int start, int goal, const std::vector<int>& parent,
@@ -211,11 +187,7 @@ PathResult HospitalGraph::dijkstra(int start, int goal) const {
 
         for (const Edge& e : adj[u]) {
             if (e.blocked || settled[e.to]) continue;
-<<<<<<< HEAD
             double newDist = dist[u] + e.cost();
-=======
-            double newDist = dist[u] + e.weight;
->>>>>>> feat-triage
             if (newDist < dist[e.to]) {
                 dist[e.to] = newDist;
                 parent[e.to] = u;
@@ -249,11 +221,7 @@ PathResult HospitalGraph::aStar(int start, int goal) const {
 
         for (const Edge& e : adj[u]) {
             if (e.blocked || settled[e.to]) continue;
-<<<<<<< HEAD
             double newDist = dist[u] + e.cost();
-=======
-            double newDist = dist[u] + e.weight;
->>>>>>> feat-triage
             if (newDist < dist[e.to]) {
                 dist[e.to] = newDist;
                 parent[e.to] = u;
@@ -273,12 +241,9 @@ std::string HospitalGraph::pathToString(const PathResult& r) const {
     }
     return s;
 }
-<<<<<<< HEAD
 
 double HospitalGraph::travelTimeSeconds(const PathResult& r, double speed) {
     if (!r.found) return 0.0;                 // no path, no travel time
     if (speed <= 0.0) speed = DEFAULT_SPEED;
     return r.totalCost / speed;
 }
-=======
->>>>>>> feat-triage

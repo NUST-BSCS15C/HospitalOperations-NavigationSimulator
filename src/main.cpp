@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #include "DataLoader.hpp"
 #include "SimulationEngine.hpp"
 #include "Types.hpp"
@@ -139,6 +138,3 @@ int main(int argc, char* argv[]) {
 
     return 0;
 }
-=======
-
->>>>>>> feat-triage

@@ -15,8 +15,5 @@ build/
 # OS-generated files
 .DS_Store
 Thumbs.db
-<<<<<<< HEAD
 
 logs/
-=======
->>>>>>> feat-triage
