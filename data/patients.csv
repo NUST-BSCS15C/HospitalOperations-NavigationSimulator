@@ -1,4 +1,4 @@
-id,name,arrival_time,severity,triage_level
+patient_id,name,arrival_time,severity,triage_level
 101,Amina Khan,10,95,1
 102,Bilal Ahmed,25,40,4
 103,Chaudhary Latif,45,82,2
