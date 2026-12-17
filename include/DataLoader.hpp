@@ -58,7 +58,18 @@ inline bool loadHospitalMap(const std::string& filepath, SimulationEngine& engin
             std::string name = tokens[1];
             double x = std::stod(tokens[2]);
             double y = std::stod(tokens[3]);
-            engine.registerLocation(name, id, x, y);
+            // optional fifth column: the floor the room is on (0 when it is left out, which is
+            // how single-floor map files written before floors existed still load)
+            int floor = 0;
+            if (tokens.size() >= 5 && !tokens[4].empty()) {
+                try {
+                    floor = std::stoi(tokens[4]);
+                } catch (const std::exception&) {
+                    std::cerr << "[DataLoader] Warning: bad floor '" << tokens[4] << "' for node " << id
+                              << ", using floor 0.\n";
+                }
+            }
+            engine.registerLocation(name, id, x, y, floor);
         } else if (current_section == EDGES && tokens.size() >= 2) {
             int u = std::stoi(tokens[0]);
             int v = std::stoi(tokens[1]);
@@ -146,6 +157,43 @@ inline bool loadResources(const std::string& filepath, SimulationEngine& engine)
     }
     std::cout << "[DataLoader] Configured resources from " << filepath << "\n";
     return true;
+}
+
+// ---------------------------------------------------------------------------
+// 4. Load Delivery Scenario: data/dispatches.csv  (optional)
+//    time_minutes, equipment_id, destination_node
+//    Each line sends a delivery bot to carry that piece of equipment to the destination room.
+// ---------------------------------------------------------------------------
+inline bool loadDispatches(const std::string& filepath, SimulationEngine& engine) {
+    std::ifstream file(filepath);
+    if (!file.is_open()) {
+        std::cerr << "[DataLoader] Note: no delivery scenario at " << filepath
+                  << ", so no bot deliveries are scheduled from a file.\n";
+        return false;
+    }
+
+    std::string line;
+    int count = 0;
+    while (std::getline(file, line)) {
+        std::string cleaned = trim(line);
+        if (cleaned.empty() || cleaned[0] == '#') continue;
+
+        auto tokens = splitCsv(cleaned);
+        if (tokens.size() < 3) continue;
+        if (tokens[0] == "time" || tokens[0] == "time_minutes") continue;   // header row
+
+        try {
+            int time = std::stoi(tokens[0]);
+            int equipment_id = std::stoi(tokens[1]);
+            int destination = std::stoi(tokens[2]);
+            engine.scheduleDispatch(time, equipment_id, destination);
+            ++count;
+        } catch (const std::exception&) {
+            std::cerr << "[DataLoader] Warning: skipped bad delivery line: " << cleaned << "\n";
+        }
+    }
+    std::cout << "[DataLoader] Scheduled " << count << " bot deliveries from " << filepath << "\n";
+    return count > 0;
 }
 
 } // namespace data_loader

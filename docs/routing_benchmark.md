@@ -1,30 +1,33 @@
-### Dijkstra vs A* on the expanded floor plan (Member 2: Ayla Eman)
+### Dijkstra vs A* on the two-floor hospital map (Member 2: Ayla Eman)
 
-**Setup.** `data/hospital_map.txt` holds 20 locations (ER entrance, registration, triage, resuscitation bay, waiting room, two labs, radiology, pharmacy, sterile supply, storage depot, ICU, operating theatre, nurses station, elevator, and five wards) joined by 33 two-way corridors. Coordinates are in metres and each corridor weight is the straight-line distance between its ends, so the Euclidean heuristic never overestimates. Both algorithms use the same hand-written min-heap. Measured with `tests/test_routing_benchmark.cpp`, g++ 13.3 at `-O2`, on a 2-vCPU Intel Xeon @ 2.30 GHz. "Nodes" is the number of nodes settled before the search stopped. Times are wall-clock microseconds per query, averaged over repeated queries.
+**Setup.** `data/hospital_map.txt` holds 24 locations on two floors (ids 0 to 10 on floor 1, ids 11 to 23 on floor 2) joined by 30 two-way corridors. The elevator link between nodes 9 and 11 is the only way to change floor. Costs are in metre-equivalents: a corridor costs its straight-line length and an elevator ride costs 30 (`ELEVATOR_PENALTY`) per floor climbed. The A* heuristic is the straight-line distance plus 30 per floor still to climb, which never overestimates, so both algorithms return the same cost. Both use the same hand-written min-heap. Measured with `tests/test_routing_benchmark.cpp`, g++ 13.3 at `-O2`, on a 2-vCPU Intel Xeon @ 2.30 GHz. "Nodes" is the number of nodes settled before the search stopped. Times are wall-clock microseconds per query, averaged over repeated queries. The timed routes are picked by position in the node list (first to last, first to middle, and so on), so the test works on any map.
 
 **Selected routes** (20,000 queries each)
 
 | Route | Path cost (m) | Dijkstra nodes | A* nodes | Dijkstra (us/query) | A* (us/query) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Entrance -> Isolation_Ward | 111.86 | 20 | 17 | 0.454 | 0.609 |
-| Entrance -> Ward_C | 95.00 | 18 | 6 | 0.439 | 0.347 |
-| Registration -> Ward_D | 96.54 | 18 | 6 | 0.434 | 0.367 |
-| Blood_Lab -> Ward_C | 104.00 | 20 | 14 | 0.440 | 0.553 |
-| Resus_Bay -> Isolation_Ward | 85.20 | 20 | 12 | 0.458 | 0.494 |
-| Entrance -> ICU | 59.86 | 12 | 5 | 0.328 | 0.272 |
+| Ambulance_Bay -> Doctors_Station | 95.00 | 15 | 6 | 0.400 | 0.363 |
+| Ambulance_Bay -> Surgical_ICU | 98.03 | 17 | 10 | 0.418 | 0.376 |
+| Radiology_CT_MRI -> Ward_North_A | 70.00 | 18 | 7 | 0.440 | 0.371 |
+| Doctors_Station -> Triage_Station | 80.00 | 21 | 5 | 0.478 | 0.304 |
+| Triage_Station -> Ward_South_B | 105.00 | 21 | 12 | 0.477 | 0.519 |
+| Ambulance_Bay -> AGV_Robotics_Depot | 60.00 | 9 | 7 | 0.258 | 0.303 |
 
-**All 380 ordered pairs** (200 sweeps for timing)
+**All 552 ordered pairs** (200 sweeps for timing)
 
 | Metric | Dijkstra | A* |
 | :--- | ---: | ---: |
-| Avg nodes explored | 11.00 | 4.92 |
-| Avg time (us/query) | 0.354 | 0.323 |
+| Avg nodes explored | 13.00 | 6.31 |
+| Avg time (us/query) | 0.372 | 0.391 |
+
+A* explored 51.5% fewer nodes on average, and fewer than Dijkstra on 521 of 552 routes.
 
 **Observations**
-* Dijkstra and A* returned the same path cost on all 380 routes, as expected for an admissible heuristic.
-* A* explored 55.3% fewer nodes on average (11.00 vs 4.92) and never more than Dijkstra; it explored strictly fewer on 358 of the 380 routes.
-* The wall-clock gain is small at this size: about 9% faster on average (0.323 vs 0.354 us). It is not uniform. On routes that end in the far corner of the building (Entrance -> Isolation_Ward, Blood_Lab -> Ward_C) A* still settles 14 to 17 of the 20 nodes, so it saves little work, and it was slower per query there (the heuristic adds a square root per corridor relaxation, which we did not profile separately). Run-to-run timing varied by roughly 10% across five runs; node counts are deterministic.
-* At 20 nodes both algorithms finish in under a microsecond, so the choice does not affect simulation speed. The node-count reduction is the figure that should grow with a larger map.
+* Dijkstra and A* returned the same path cost on every one of the 552 routes, as expected for an admissible heuristic. The test fails if they ever differ.
+* A* explored about half as many nodes (13.00 vs 6.31 on average) and never more than Dijkstra. The node counts are deterministic and identical on every run.
+* **Wall-clock time shows no gain at this size.** Over 7 runs the all-pairs average was 0.366 to 0.382 us per query for Dijkstra and 0.381 to 0.394 us for A*, so A* was about the same to roughly 4% slower. On the six selected routes A* was faster on four (biggest win: Doctors_Station to Triage_Station, 5 nodes against 21) and slower on two (Triage_Station to Ward_South_B, 12 nodes against 21, and Ambulance_Bay to AGV_Robotics_Depot, 7 against 9), so pruning alone does not decide the winner. A likely reason is that the heuristic adds a square root for every corridor examined, which costs about as much as the node expansions it saves on a graph this small; we did not profile that separately.
+* At 24 nodes both algorithms finish in well under a microsecond, so the choice does not affect simulation speed. The node-count reduction is the figure that should translate into a time saving on a much larger map.
+* This replaces the earlier numbers measured on the 20-node single-floor map, where A* was about 9% faster. The map and the elevator cost both changed.
 
 **Reproduce** (from the repo root; the program exits non-zero if any map or routing check fails):
 

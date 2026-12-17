@@ -116,12 +116,14 @@ int main(int argc, char* argv[]) {
     std::string map_file = "data/hospital_map.txt";
     std::string res_file = "data/resources.txt";
     std::string pat_file = "data/patients.csv";
+    std::string dispatch_file = "data/dispatches.csv";
 
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
         if (arg == "--map" && i + 1 < argc) map_file = argv[++i];
         else if (arg == "--resources" && i + 1 < argc) res_file = argv[++i];
         else if (arg == "--patients" && i + 1 < argc) pat_file = argv[++i];
+        else if (arg == "--dispatches" && i + 1 < argc) dispatch_file = argv[++i];
     }
 
     std::cout << "Starting Hospital Operations & Navigation Simulator...\n";
@@ -130,11 +132,23 @@ int main(int argc, char* argv[]) {
     if (!data_loader::loadHospitalMap(map_file, engine)) setupFallbackTopology(engine);
     if (!data_loader::loadResources(res_file, engine)) setupFallbackResources(engine);
     if (!data_loader::loadPatients(pat_file, engine)) setupFallbackPatients(engine);
+    data_loader::loadDispatches(dispatch_file, engine);   // optional delivery scenario
 
     std::cout << "\n--- Discrete-Event Simulation Loop (24 Hours) ---\n";
     engine.runUntil(1440);
 
     exportTraceJson(engine, "logs/sim_trace.json");
+
+    // everything that happened, plus the map, for the animation (see godot/)
+    std::filesystem::create_directories("logs");
+    std::ofstream events_out("logs/sim_events.json");
+    if (events_out.is_open()) {
+        engine.writeEventLogJson(events_out);
+        std::cout << "[Export] Saved event log to: logs/sim_events.json ("
+                  << engine.getEventLog().size() << " events)\n";
+    } else {
+        std::cerr << "[Error] Failed to open logs/sim_events.json for writing\n";
+    }
 
     return 0;
 }

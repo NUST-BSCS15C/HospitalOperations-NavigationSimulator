@@ -1,6 +1,8 @@
 // test_routing_benchmark.cpp
-// Member 2 (Ayla): checks the expanded floor plan in data/hospital_map.txt and benchmarks
-// Dijkstra against A* on it. The map is read by the same loader the simulation uses.
+// Member 2 (Ayla): checks the floor plan in data/hospital_map.txt and benchmarks Dijkstra
+// against A* on it. The map is read by the same loader the simulation uses. Nothing here is
+// tied to one particular map: the routes that get timed are picked from whatever map is loaded,
+// so the team can change the hospital layout without breaking this test.
 //
 // Build (from the repo root), all on one line:
 //   g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/Directory.cpp src/EventQueue.cpp src/HospitalGraph.cpp src/ResourceManager.cpp src/TriageEngine.cpp src/SimulationEngine.cpp tests/test_routing_benchmark.cpp -o bench_routing
@@ -56,17 +58,22 @@ int main(int argc, char** argv) {
     const int n = g.nodeCount();
 
     // ---------------- structural checks ----------------
-    check(n >= 15 && n <= 20, "map has 15 to 20 nodes (found " + std::to_string(n) + ")");
+    check(n >= 15, "map has at least 15 nodes (found " + std::to_string(n) + ")");
 
     int corridors = 0;
     for (int u = 0; u < n; u++) corridors += (int)g.neighbors(u).size();
     corridors /= 2;   // every corridor is stored in both directions
 
-    // ids 0 to 8 must stay in step with main.cpp's fallback layout and resources.txt
-    const char* fixedNames[9] = {"Entrance", "Triage", "Waiting_Room", "Diagnostics_Lab", "Pharmacy",
-                                 "Storage_Depot", "ICU", "Ward_A", "Ward_B"};
-    for (int i = 0; i < 9 && i < n; i++) {
-        check(g.getNode(i).name == fixedNames[i], std::string("node ") + std::to_string(i) + " is " + fixedNames[i]);
+    int floors = 0;
+    {
+        std::vector<int> seen;
+        for (int i = 0; i < n; i++) {
+            int f = g.getNode(i).floor;
+            bool known = false;
+            for (int k : seen) if (k == f) known = true;
+            if (!known) seen.push_back(f);
+        }
+        floors = (int)seen.size();
     }
 
     // ---------------- all pairs: correctness + totals ----------------
@@ -107,25 +114,25 @@ int main(int argc, char** argv) {
     double astAllUs = sweepTime(true);
 
     // ---------------- report ----------------
-    std::cout << "Map: " << mapFile << " | " << n << " nodes, " << corridors << " corridors\n\n";
+    std::cout << "Map: " << mapFile << " | " << n << " nodes, " << corridors << " corridors, " << floors
+              << (floors == 1 ? " floor" : " floors") << "\n\n";
 
-    // a few named routes across the whole building
-    const std::vector<std::pair<std::string, std::string>> routes = {
-        {"Entrance", "Isolation_Ward"}, {"Entrance", "Ward_C"},  {"Registration", "Ward_D"},
-        {"Blood_Lab", "Ward_C"},        {"Resus_Bay", "Isolation_Ward"}, {"Entrance", "ICU"}};
+    // a few routes across the whole building, picked by position in the node list so they exist
+    // in any map: first to last, first to middle, quarter to three quarters, and so on
+    std::vector<std::pair<int, int>> routes = {
+        {0, n - 1}, {0, n / 2}, {n / 4, (3 * n) / 4}, {n - 1, 1}, {1, n - 2}, {0, n / 3}};
     const int reps = 20000;
 
     std::cout << "### Selected routes (" << reps << " queries each)\n\n";
     std::cout << "| Route | Path cost (m) | Dijkstra nodes | A* nodes | Dijkstra (us/query) | A* (us/query) |\n";
     std::cout << "| :--- | ---: | ---: | ---: | ---: | ---: |\n";
     for (const auto& r : routes) {
-        int s = g.getIdByName(r.first), t = g.getIdByName(r.second);
-        check(s >= 0 && t >= 0, "benchmark route names exist: " + r.first + " -> " + r.second);
-        if (s < 0 || t < 0) continue;
+        int s = r.first, t = r.second;
+        if (s == t) continue;
         PathResult d = g.dijkstra(s, t), a = g.aStar(s, t);
         double dUs = microsPerQuery([&] { return g.dijkstra(s, t); }, reps, sink);
         double aUs = microsPerQuery([&] { return g.aStar(s, t); }, reps, sink);
-        std::cout << "| " << r.first << " -> " << r.second << " | " << std::fixed << std::setprecision(2)
+        std::cout << "| " << g.getNode(s).name << " -> " << g.getNode(t).name << " | " << std::fixed << std::setprecision(2)
                   << d.totalCost << " | " << d.nodesExplored << " | " << a.nodesExplored << " | "
                   << std::setprecision(3) << dUs << " | " << aUs << " |\n";
     }

@@ -40,6 +40,10 @@ jobs:
         run: |
           g++ -std=c++17 -Wall -Wextra -Iinclude src/Directory.cpp src/EventQueue.cpp src/HospitalGraph.cpp src/ResourceManager.cpp src/TriageEngine.cpp src/SimulationEngine.cpp src/main.cpp -o hons_sim
           ./hons_sim
+      - name: Run Floor, Delivery & Event Log Tests (Member 2)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Iinclude src/Directory.cpp src/EventQueue.cpp src/HospitalGraph.cpp src/ResourceManager.cpp src/TriageEngine.cpp src/SimulationEngine.cpp tests/test_floors_and_log.cpp -o test_floors_and_log
+          ./test_floors_and_log
       - name: Run Core Benchmarks
         run: |
           g++ -std=c++17 -Wall -Wextra -Iinclude src/Directory.cpp src/EventQueue.cpp src/ResourceManager.cpp tests/test_benchmark.cpp -o bench
