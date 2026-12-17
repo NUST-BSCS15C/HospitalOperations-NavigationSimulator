@@ -67,11 +67,17 @@ class ModernHospitalApp(tk.Tk):
             for line in raw_lines:
                 parts = [t.strip(",") for t in line.replace(",", " ").split() if t.strip(",")]
                 if not parts: continue
-                if len(parts) == 4:
+                if len(parts) in (4, 5):
                     try:
                         nid = int(parts[0])
-                        # Node IDs <= 10 belong to Level 1, > 10 to Level 2
+                        # Node IDs <= 10 belong to Level 1, > 10 to Level 2, unless the map file
+                        # gives the floor in an optional fifth column
                         floor = 1 if nid <= 10 else 2
+                        if len(parts) == 5:
+                            try:
+                                floor = int(parts[4])
+                            except ValueError:
+                                pass
                         nodes[nid] = {"name": parts[1], "x": float(parts[2]), "y": float(parts[3]), "floor": floor}
                         adj[nid] = []
                     except ValueError: pass

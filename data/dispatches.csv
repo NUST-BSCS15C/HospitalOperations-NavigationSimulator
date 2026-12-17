@@ -1,0 +1,18 @@
+# Delivery bot scenario read by data_loader::loadDispatches in include/DataLoader.hpp
+# time_minutes, equipment_id, destination_node
+# time is the simulation minute the delivery request is made (0 to 1440)
+# equipment ids are the ones in data/resources.txt, destination is a node id from data/hospital_map.txt
+# a piece of equipment stays in the room it was delivered to, so a later request for the same
+# equipment starts from there
+# ids 0 to 10 are on floor 1 and 11 to 23 are on floor 2, so most deliveries below use the elevator
+time_minutes,equipment_id,destination_node
+12,501,2
+47,504,12
+95,509,13
+152,502,14
+215,506,18
+325,507,22
+332,510,17
+525,509,2
+605,508,15
+715,503,23
